@@ -61,11 +61,14 @@ export class AuthService {
       email,
     };
 
-    const secret = 'SUPER_SECRET_KEY_MUDAR_DEPOIS';
+    const secret = process.env.JWT_SECRET || process.env.SECRET_KEY;
+    if (!secret) {
+      throw new UnauthorizedException('JWT_SECRET não configurado no servidor.');
+    }
 
     const token = await this.jwt.signAsync(payload, {
       expiresIn: '1d',
-      secret: secret,
+      secret,
     });
 
     return {

@@ -9,11 +9,12 @@ async function bootstrap() {
   // Ativa o CORS para permitir a comunicação com o Frontend
   app.enableCors();
 
-  // Ativa a validação global
+  // Ativa a validação global com transformação de DTOs
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
+      transform: true,
     }),
   );
 

@@ -11,21 +11,33 @@ model Driver {
   id        String   @id @default(uuid())
   name      String
   email     String   @unique
-  country   String   // 'BR' ou 'US'
+  password  String?
+  country   String   @default("BR") // 'BR' ou 'US'
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   trips     Trip[]
 }
 
 model Trip {
   id          String   @id @default(uuid())
+  clientUuid  String?  @unique // Chave de idempotência para sincronização offline-first
   destination String
+  app         String   @default("Uber")
+  country     String   @default("BR") // 'BR' ou 'US'
+  baseFare    Float    @default(0)
+  tips        Float    @default(0)
   fareAmount  Float
+  hours       Float    @default(0)
+  distance    Float    @default(0)
   timezone    String?
   tripDate    DateTime
-  createdAt DateTime @default(now())
-  
-  driverId    String?  
-  driver      Driver?  @relation(fields: [driverId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  driverId    String?
+  driver      Driver?  @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@index([driverId, tripDate])
 }
 
 model User {
